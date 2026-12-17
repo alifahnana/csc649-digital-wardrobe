@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+data/wardrobes/
+data/hm_raw/
+data/labels/previews/
+data/agreement/
+data/labels/labels_*.csv
+!data/labels/labels_final.csv
+*.zip
+.streamlit/secrets.toml

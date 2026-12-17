@@ -1,0 +1,8 @@
+items: 380
+flagged neutral (low saturation or very dark): 76.6%
+saturation < 0.18: 74.7%; value < 0.20 (near black): 13.9%
+  top     neutral: 70.6%
+  bottom  neutral: 70.8%
+  shoes   neutral: 93.0%
+top-bottom pairs: 960; harmony >= 0.9 for 95.1%; below 0.6 for 0.2%
+If most pairs score >= 0.9, the colour rule cannot separate good from bad outfits (ceiling effect).

@@ -1,0 +1,28 @@
+== 1. Label statistics ==
+outfits: 400, wardrobes: 20, compatible: 51.5%
+positive rate per wardrobe: min 0.25, max 0.70, std 0.10
+chance levels: accuracy of always predicting the majority = 0.515; expected Precision@3 of random ranking = 0.515; AUC of random ranking = 0.5
+
+== 3. Does colour harmony agree with your labels? ==
+mean harmony, compatible outfits: 0.960; incompatible: 0.955
+Spearman correlation harmony vs label: 0.041 (p = 0.411)
+
+== 2. Ranking quality (AUC; 0.5 = chance), 95% bootstrap CI over wardrobes ==
+        method  within_wardrobe_auc  ci_low  ci_high  pooled_auc  wardrobes
+      baseline                0.531   0.475    0.587       0.522         20
+   mobilenetv2                0.503   0.412    0.593       0.488         20
+      resnet50                0.540   0.488    0.592       0.533         20
+efficientnetb0                0.555   0.503    0.607       0.515         20
+
+== 4. Learning curve (mobilenetv2): within-wardrobe AUC vs share of training wardrobes ==
+ train_fraction  mean   std
+           0.25 0.508 0.020
+           0.50 0.516 0.021
+           0.75 0.529 0.012
+           1.00 0.503   NaN
+
+== 5. Label-permutation test (30 shuffles within each wardrobe) ==
+baseline: real AUC 0.531; shuffled-label AUC 0.503 +/- 0.025; permutation p = 0.161
+mobilenetv2: real AUC 0.503; shuffled-label AUC 0.501 +/- 0.034; permutation p = 0.581
+
+Saved tables and plots/diagnostics.png in C:\Users\hanie\OneDrive\Documents\digital_wardrobe\results

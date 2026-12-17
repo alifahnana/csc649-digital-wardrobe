@@ -1,0 +1,10 @@
+tensorflow>=2.15
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+pillow
+joblib
+streamlit>=1.33
+matplotlib

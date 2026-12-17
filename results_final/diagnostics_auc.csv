@@ -1,0 +1,5 @@
+method,within_wardrobe_auc,ci_low,ci_high,pooled_auc,wardrobes
+baseline,0.531,0.475,0.587,0.522,20
+mobilenetv2,0.503,0.412,0.593,0.488,20
+resnet50,0.54,0.488,0.592,0.533,20
+efficientnetb0,0.555,0.503,0.607,0.515,20

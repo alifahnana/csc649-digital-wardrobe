@@ -1,0 +1,7 @@
+outfits labelled by both: 200
+raw agreement: 56.5%   (random agreement would be about 50.5%)
+Cohen's kappa: 0.122  95% CI [-0.011, 0.258]  -> slight (Landis & Koch scale)
+share labelled compatible: annotator A 54.5%, annotator B 55.0%
+confusion matrix (rows = A, columns = B; order 0, 1):
+[[47 44]
+ [43 66]]
