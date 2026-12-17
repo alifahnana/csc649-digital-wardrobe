@@ -22,7 +22,7 @@ First run downloads ImageNet weights (needs internet).
 ## Experiment workflow
 1. `python scripts/prepare_hm_wardrobes.py --hm-dir <H&M folder> --n-wardrobes 20` (check `HM_TYPE_TO_CATEGORY` in `config.py` against your `articles.csv`). You can also add real wardrobes through the app.
 2. `python scripts/make_label_sheets.py --per-wardrobe 30` creates `data/labels/candidates.csv` and preview images.
-3. Each member copies it to `data/labels/labels_<name>.csv` and fills `label` (1 compatible, 0 not).
+3. Each member copies it to `data/labels/labels_hanie.csv` and fills `label` (1 compatible, 0 not).
 4. `python scripts/merge_labels.py` prints Cohen's kappa for each pair of annotators and writes `labels_final.csv` (majority vote).
 5. `python scripts/run_experiments.py` runs everything below with 5-fold cross-validation split by wardrobe, writes tables and figures to `results/`, and saves the final models to `models/` for the app. `python scripts/make_plots.py` redraws the figures from the CSVs.
 
