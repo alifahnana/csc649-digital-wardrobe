@@ -2,7 +2,7 @@
 import joblib
 import streamlit as st
 
-from wardrobe.config import BACKBONES, CATEGORIES, MODEL_DIR
+from wardrobe.config import CATEGORIES, MODEL_DIR
 from wardrobe.features import FeatureExtractor
 from wardrobe.recommend import recommend
 from wardrobe.scoring import BaselineScorer
@@ -14,10 +14,10 @@ apply_theme()
 st.title("Digital Wardrobe")
 
 LABELS = {"top": "Top", "bottom": "Bottom", "shoes": "Shoes"}
-BACKBONE_LABELS = {"mobilenetv2": "MobileNetV2 (proposed)", "resnet50": "ResNet50", "efficientnetb0": "EfficientNet-B0"}
+BACKBONE = "mobilenetv2"
 
 
-@st.cache_resource(show_spinner="Loading CNN backbone...")
+@st.cache_resource(show_spinner="Loading MobileNetV2 backbone...")
 def get_extractor(name: str) -> FeatureExtractor:
     return FeatureExtractor(name)
 
@@ -25,8 +25,11 @@ def get_extractor(name: str) -> FeatureExtractor:
 with st.sidebar:
     st.header("Settings")
     wd = Wardrobe(st.text_input("Wardrobe name", "my_wardrobe"))
-    backbone = st.selectbox("Feature extractor", BACKBONES, format_func=BACKBONE_LABELS.get)
-    mode = st.radio("Scoring method", ["Hybrid (visual + colour + category)", "Baseline (category + colour only)"])
+    st.caption("Feature extractor: **MobileNetV2** (frozen pretrained CNN)")
+    mode = st.radio(
+        "Scoring method",
+        ["Hybrid (visual + colour + category)", "Baseline (category + colour only)"],
+    )
 
 if "up_key" not in st.session_state:
     st.session_state.up_key = 0
@@ -34,16 +37,26 @@ if "up_key" not in st.session_state:
 tab_wardrobe, tab_outfits = st.tabs(["My wardrobe", "Outfit recommendations"])
 
 with tab_wardrobe:
-    files = st.file_uploader("Upload clothing images", type=["jpg", "jpeg", "png", "webp"],
-                             accept_multiple_files=True, key=f"up_{st.session_state.up_key}")
+    files = st.file_uploader(
+        "Upload clothing images",
+        type=["jpg", "jpeg", "png", "webp"],
+        accept_multiple_files=True,
+        key=f"up_{st.session_state.up_key}",
+    )
     picks = {}
     if files:
         cols = st.columns(5)
         for i, f in enumerate(files):
             with cols[i % 5]:
                 st.image(f, width="stretch")
-                picks[i] = st.selectbox("Category", CATEGORIES, index=None, placeholder="Choose a category",
-                                        format_func=LABELS.get, key=f"cat_{st.session_state.up_key}_{i}")
+                picks[i] = st.selectbox(
+                    "Category",
+                    CATEGORIES,
+                    index=None,
+                    placeholder="Choose a category",
+                    format_func=LABELS.get,
+                    key=f"cat_{st.session_state.up_key}_{i}",
+                )
         if st.button("Add to wardrobe", type="primary"):
             if any(v is None for v in picks.values()):
                 st.warning("Choose a category (top, bottom or shoes) for every image.")
@@ -51,7 +64,8 @@ with tab_wardrobe:
                 added, failed = 0, []
                 for i, f in enumerate(files):
                     try:
-                        wd.add_item(f.getvalue(), picks[i]); added += 1
+                        wd.add_item(f.getvalue(), picks[i])
+                        added += 1
                     except ValueError as e:
                         failed.append(f"{f.name}: {e}")
                 for msg in failed:
@@ -71,7 +85,8 @@ with tab_wardrobe:
             with cols[n % 6]:
                 st.image(it["path"], width="stretch")
                 if st.button("Remove", key=f"rm_{it['id']}"):
-                    wd.remove_item(it["id"]); st.rerun()
+                    wd.remove_item(it["id"])
+                    st.rerun()
 
 with tab_outfits:
     items = wd.list_items()
@@ -82,17 +97,17 @@ with tab_outfits:
     else:
         total = counts["top"] * counts["bottom"] * counts["shoes"]
         st.caption(f"{total} possible outfits from your wardrobe.")
-        top_n = st.slider("Outfits to show", 1, 10, 5)
+        top_n = st.slider("Outfits to show", 1, 10, 3)
         if st.button("Recommend outfits", type="primary"):
             scorer = BaselineScorer()
             if mode.startswith("Hybrid"):
-                path = MODEL_DIR / f"{backbone}_hybrid.joblib"
+                path = MODEL_DIR / f"{BACKBONE}_hybrid.joblib"
                 if path.exists():
                     scorer = joblib.load(path)
                 else:
-                    st.warning(f"No trained model for {backbone} yet (run scripts/run_experiments.py). Using the baseline.")
+                    st.warning("No trained model for MobileNetV2 yet (run scripts/run_experiments.py). Using the baseline.")
             with st.spinner("Scoring outfits..."):
-                loaded = wd.load_items(get_extractor(backbone))
+                loaded = wd.load_items(get_extractor(BACKBONE))
                 results = recommend(loaded, scorer, top_n)
             for rank, r in enumerate(results, 1):
                 st.markdown(f"### Outfit {rank}: score {r['score']:.2f}")
@@ -102,7 +117,15 @@ with tab_outfits:
                 with st.expander("Why this outfit?"):
                     for line in r["why"]:
                         st.write("- " + line)
-                    st.dataframe([{"Pair": p["pair"], "Pair score": round(p["score"], 3),
-                                   "Colour harmony": round(p["colour_harmony"], 2),
-                                   "Visual similarity": round(p["visual_similarity"], 2)} for p in r["pairs"]],
-                                 hide_index=True)
+                    st.dataframe(
+                        [
+                            {
+                                "Pair": p["pair"],
+                                "Pair score": round(p["score"], 3),
+                                "Colour harmony": round(p["colour_harmony"], 2),
+                                "Visual similarity": round(p["visual_similarity"], 2),
+                            }
+                            for p in r["pairs"]
+                        ],
+                        hide_index=True,
+                    )
